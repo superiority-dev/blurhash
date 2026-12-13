@@ -15,6 +15,10 @@ const (
 	noiseID = "noise/%d/%v"
 )
 
+// maxSmallImagePixels is the most pixels an image can have and still get
+// smallImageComponents; larger ones get largeImageComponents.
+const maxSmallImagePixels = 400 * 300
+
 // Fixed seeds for the random generator. The values are arbitrary; changing one
 // changes the test cases built from it, so the fixtures must be regenerated.
 const (
@@ -88,7 +92,7 @@ func Cases() []Case {
 
 	add := func(id string, s image.Point, build func() image.Image) {
 		comps := smallImageComponents
-		if s.X*s.Y > 400*300 {
+		if s.X*s.Y > maxSmallImagePixels {
 			comps = largeImageComponents
 		}
 
@@ -138,7 +142,7 @@ func Cases() []Case {
 	}
 
 	for i, s := range thumbSizes {
-		seed := uint64(24 + i)
+		seed := uint64(len(noiseSizes) + i) // after the noise cases' seeds, so none repeats
 		out = append(out, Case{
 			ID:         fmt.Sprintf(noiseID, seed, size(s)),
 			Components: []Components{{4, 4}, {4, 3}},

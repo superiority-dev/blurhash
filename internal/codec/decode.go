@@ -100,7 +100,7 @@ func Draw(dst draw.Image, hash string, punch float64) error {
 // hash encodes, or [ErrInvalidHash].
 func Components(hash string) (x, y int, err error) {
 	if len(hash) < acAt {
-		return 0, 0, fmt.Errorf("%w: %d characters, need at least 6", ErrInvalidHash, len(hash))
+		return 0, 0, fmt.Errorf("%w: %d characters, need at least %d", ErrInvalidHash, len(hash), acAt)
 	}
 
 	size, ok := readBase83(hash[:sizeDigits])

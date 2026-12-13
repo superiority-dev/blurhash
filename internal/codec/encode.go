@@ -5,6 +5,15 @@ import (
 	"sync"
 )
 
+const (
+	// trimBytes is the total size of the buffers past which a pooled [Encoder]
+	// drops them.
+	trimBytes = 64 << 10 // 64 KiB
+
+	// valueBytes is the size of one [3]float64 in the buffers.
+	valueBytes = 3 * 8
+)
+
 // encoders holds the [Encoder] values [Encode] reuses.
 var encoders = sync.Pool{New: func() any { return new(Encoder) }}
 
@@ -23,10 +32,10 @@ func (e *Encoder) Encode(nx, ny int, img image.Image) string {
 	return format(nx, ny, e.coefficients(nx, ny, img))
 }
 
-// trim drops the buffers once they hold over 64 KiB, at 24 bytes a
-// [3]float64, so a pooled [Encoder] does not keep what one large image needed.
+// trim drops the buffers once they hold over trimBytes, so a pooled [Encoder]
+// does not keep what one large image needed.
 func (e *Encoder) trim() {
-	if 24*(cap(e.line)+cap(e.sum)+cap(e.diff)+cap(e.rows)+cap(e.out)) > 64<<10 {
+	if valueBytes*(cap(e.line)+cap(e.sum)+cap(e.diff)+cap(e.rows)+cap(e.out)) > trimBytes {
 		e.line, e.sum, e.diff, e.rows, e.out = nil, nil, nil, nil, nil
 	}
 }
