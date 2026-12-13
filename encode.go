@@ -20,7 +20,7 @@ type Encoder struct {
 	e codec.Encoder
 }
 
-// NewEncoder returns an [Encoder].
+// NewEncoder returns a new [Encoder] whose size limit is [MaxSize].
 func NewEncoder() *Encoder {
 	return new(Encoder)
 }

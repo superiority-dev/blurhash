@@ -249,8 +249,8 @@ func slowDecode(dst draw.Image, hash string, punch float64) error {
 }
 
 // decodeBound is how far the [Decoder]'s sums may lie from slowDecode's, per
-// channel: 1e-12 times the channel's sum of absolute component values, about
-// seven times the largest rounding gap the two orders allow at 9x9.
+// channel: 1e-12 times the channel's sum of absolute component values, above
+// the rounding gap between the two summation orders.
 func decodeBound(c [][3]float64) [3]float64 {
 	var out [3]float64
 

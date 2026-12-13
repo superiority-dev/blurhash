@@ -6,9 +6,8 @@ import (
 	"testing"
 )
 
-// tolerance is how far coefficients may lie from slowCoefficients: 1,000
-// times the largest gap measured, 9.6e-13, on a 2000x1500 random image at
-// 9x9.
+// tolerance is how far coefficients may lie from slowCoefficients, far above
+// the rounding gap between the two summation orders.
 const tolerance = 1e-9
 
 // checkCoefficients fails t where a coefficient e computes for img lies more

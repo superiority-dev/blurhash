@@ -8,10 +8,10 @@ import (
 	"slices"
 )
 
-// pair formats two counts as 4x3 or 100x75; noiseID names a noise case by
-// seed and size.
 const (
-	pair    = "%dx%d"
+	// pair formats two counts as 4x3 or 100x75.
+	pair = "%dx%d"
+	// noiseID names a noise case by seed and size.
 	noiseID = "noise/%d/%v"
 )
 
@@ -146,7 +146,7 @@ func Cases() []Case {
 		})
 	}
 
-	// An AC value 2e-9 from a quantization boundary, not a tie.
+	// An AC value just off a quantization boundary, not a tie.
 	add("near/26318/3x3", image.Pt(3, 3), noisy(image.Pt(3, 3), 26318))
 
 	for _, s := range typeSizes {

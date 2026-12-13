@@ -27,7 +27,7 @@ func TestLinearExact(t *testing.T) {
 }
 
 // TestLinearFormula requires each entry to lie within 8 ulp of the float64
-// formula it replaces, whose own rounding before the power reaches 7 ulp.
+// formula it replaces, which itself rounds before the power.
 func TestLinearFormula(t *testing.T) {
 	for v := range 256 {
 		f := float64(v) / 255

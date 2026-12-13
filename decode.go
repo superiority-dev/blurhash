@@ -21,7 +21,7 @@ type Decoder struct {
 	d codec.Decoder
 }
 
-// NewDecoder returns a [Decoder].
+// NewDecoder returns a new [Decoder] whose size limit is [MaxSize].
 func NewDecoder() *Decoder {
 	return new(Decoder)
 }

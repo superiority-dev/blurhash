@@ -10,8 +10,7 @@ import (
 const (
 	cacheSlots = 8 // distinct side lengths
 
-	// cacheFloats is 64 KiB, which holds every thumbnail-scale table. A
-	// larger table, such as 9 rows at 1920, is rebuilt on each call.
+	// cacheFloats is 64 KiB, which holds every thumbnail-scale table.
 	cacheFloats = 8192
 )
 

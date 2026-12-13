@@ -37,9 +37,9 @@ var (
 	ErrInvalidPunch = codec.ErrInvalidPunch
 )
 
-// checkSize returns [ErrImageTooLarge] for a b that is not empty and is wider
-// or taller than limit. The sizes are compared as uint, so a side that does
-// not fit in an int is too large too.
+// checkSize returns [ErrImageTooLarge] for bounds b that are not empty and are
+// wider or taller than limit. The sizes are compared as uint, so a side that
+// does not fit in an int is too large too.
 func checkSize(b image.Rectangle, limit int) error {
 	if s := b.Size(); !b.Empty() && (uint(s.X) > uint(limit) || uint(s.Y) > uint(limit)) {
 		return fmt.Errorf("%w: %dx%d, need at most %dx%d", ErrImageTooLarge, uint(s.X), uint(s.Y), limit, limit)

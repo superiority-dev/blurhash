@@ -11,28 +11,34 @@ const (
 	MaxComponents = 9
 )
 
-// A hash is base-83 digits: sizeDigits for the component counts at the
-// start, maximumDigits for the largest AC value at maximumAt, dcDigits for
-// the average color at dcAt, then acDigits for each AC component from acAt.
+// Digit counts and offsets in a hash, which is all base-83 digits, as per the
+// BlurHash format.
 const (
-	sizeDigits    = 1
+	// sizeDigits is how many digits hold the component counts, at the start.
+	sizeDigits = 1
+	// maximumDigits is how many digits hold the largest AC value.
 	maximumDigits = 1
-	dcDigits      = 4
-	acDigits      = 2
+	// dcDigits is how many digits hold the average color.
+	dcDigits = 4
+	// acDigits is how many digits hold one AC component.
+	acDigits = 2
 
+	// maximumAt is where the largest AC value starts.
 	maximumAt = sizeDigits
-	dcAt      = maximumAt + maximumDigits
-	acAt      = dcAt + dcDigits
+	// dcAt is where the average color starts.
+	dcAt = maximumAt + maximumDigits
+	// acAt is where the first AC component starts.
+	acAt = dcAt + dcDigits
 
 	// acBase + acDigits*k is where AC component k starts, for k from 1.
 	acBase = acAt - acDigits
 )
 
-// acLevels is how many values each AC channel quantizes to, from -1 to 1, and
-// acMid is the level of 0.
 const (
+	// acLevels is how many values each AC channel quantizes to, from -1 to 1.
 	acLevels = 19
-	acMid    = (acLevels - 1) / 2
+	// acMid is the level of 0.
+	acMid = (acLevels - 1) / 2
 )
 
 // maximumScale is the steps per unit of the largest AC value: digit q stands

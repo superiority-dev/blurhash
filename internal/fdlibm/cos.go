@@ -102,14 +102,14 @@ func remPio2(x float64) (int32, float64, float64) {
 	if n >= 32 || ix == npio2hw[n-1] {
 		j := ix >> 20
 
-		if j-exponent(y0) > 16 { // 2nd iteration needed, good to 118
+		if j-exponent(y0) > 16 { // 2nd iteration needed, good to 118 bits
 			t := r
 			w = float64(fn * pio22)
 			r = t - w
 			w = float64(fn*pio22t) - ((t - r) - w)
 			y0 = r - w
 
-			if j-exponent(y0) > 49 { // 3rd iteration needed, 151 bits acc
+			if j-exponent(y0) > 49 { // 3rd iteration needed, good to 151 bits
 				t = r
 				w = float64(fn * pio23)
 				r = t - w
@@ -137,7 +137,7 @@ func kernelCos(x, y float64) float64 {
 	}
 
 	qx := 0.28125
-	if ix <= 0x3fe90000 { // x <= 0.78125
+	if ix <= 0x3fe90000 { // |x| <= 0.78125
 		qx = math.Float64frombits(uint64(uint32(ix-0x00200000)) << 32) // x/4
 	}
 
