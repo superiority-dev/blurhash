@@ -36,7 +36,7 @@ func linearRow(dst [][3]float64, img image.Image, y int) {
 		// Read the planes by index, with COffset's column arithmetic.
 		x0 := b.Min.X
 		ys := img.Y[img.YOffset(x0, b.Min.Y+y):]
-		_ = ys[len(dst)-1] // At checks the plane's length; slicing checks only its capacity
+		_ = ys[len(dst)-1] // [image.YCbCr.At] checks the plane's length; slicing checks only its capacity
 		ys = ys[:len(dst)]
 		c := img.COffset(x0, b.Min.Y+y)
 		cb, cr := img.Cb[c:], img.Cr[c:]
@@ -61,8 +61,9 @@ func linearRow(dst [][3]float64, img image.Image, y int) {
 			}
 		}
 	default:
-		// Every type in package image also implements image.RGBA64Image, so a fast
-		// path on that interface would leave this loop without a type to test it.
+		// Every type in package image also implements [image.RGBA64Image], so a
+		// fast path on that interface would leave this loop without a type to
+		// test it.
 		for x := range dst {
 			r, g, bl, _ := img.At(b.Min.X+x, b.Min.Y+y).RGBA()
 			dst[x] = [3]float64{linear[r>>8], linear[g>>8], linear[bl>>8]}
@@ -70,7 +71,7 @@ func linearRow(dst [][3]float64, img image.Image, y int) {
 	}
 }
 
-// premultiply returns the 8-bit value color.NRGBA's RGBA method gives for
+// premultiply returns the 8-bit value [image/color.NRGBA.RGBA] gives for
 // channel v at alpha a.
 func premultiply(v uint8, a uint32) uint8 {
 	return uint8(uint32(v) * 0x101 * a / 0xff >> 8)

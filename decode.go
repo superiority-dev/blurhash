@@ -12,15 +12,16 @@ import (
 // value is ready to use. A Decoder should be used by one goroutine at a time;
 // [Decode] and [DecodeDraw] are safe for concurrent use.
 type Decoder struct {
-	// MaxSize is the largest width or height Decode and DecodeDraw accept;
-	// zero or less means the package's [MaxSize]. Decode's image takes 4 bytes
-	// a pixel, so its memory grows with the square of this limit.
+	// MaxSize is the largest width or height [Decoder.Decode] and
+	// [Decoder.DecodeDraw] accept; zero or less means the package's [MaxSize].
+	// [Decoder.Decode]'s image takes 4 bytes a pixel, so its memory grows with
+	// the square of this limit.
 	MaxSize int
 
 	d codec.Decoder
 }
 
-// NewDecoder returns a Decoder.
+// NewDecoder returns a [Decoder].
 func NewDecoder() *Decoder {
 	return new(Decoder)
 }

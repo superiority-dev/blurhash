@@ -14,9 +14,9 @@ import (
 	"github.com/superiority-dev/blurhash/internal/testimage"
 )
 
-// TestDecoderDraw requires Decoder.Draw to draw slowDecode's pixels byte for
-// byte, for every fixture hash at several sizes and punches, into NRGBA, RGBA
-// at an offset origin, and RGBA64.
+// TestDecoderDraw requires [Decoder.Draw] to draw slowDecode's pixels byte
+// for byte, for every fixture hash at several sizes and punches, into
+// [image.NRGBA], [image.RGBA] at an offset origin, and [image.RGBA64].
 func TestDecoderDraw(t *testing.T) {
 	var d Decoder
 
@@ -64,7 +64,7 @@ func TestDecoderDraw(t *testing.T) {
 	t.Logf("%d decodes equal slowDecode's", n)
 }
 
-// TestDrawConcurrent requires Draw to draw slowDecode's images when called
+// TestDrawConcurrent requires [Draw] to draw slowDecode's images when called
 // from several goroutines at once.
 func TestDrawConcurrent(t *testing.T) {
 	file, err := testimage.Comparisons()
@@ -116,9 +116,10 @@ func TestDrawConcurrent(t *testing.T) {
 	}
 }
 
-// FuzzDraw requires Draw to fail only with ErrInvalidHash or ErrInvalidPunch,
-// to draw slowDecode's pixels except within decodeBound of a byte boundary,
-// and every hash it draws to re-encode with the same components.
+// FuzzDraw requires [Draw] to fail only with [ErrInvalidHash] or
+// [ErrInvalidPunch], to draw slowDecode's pixels except within decodeBound of
+// a byte boundary, and every hash it draws to re-encode with the same
+// components.
 func FuzzDraw(f *testing.F) {
 	// The usual example, the smallest hash, the 9x9 size digit with too few
 	// characters, and 2x1.
@@ -182,7 +183,7 @@ func FuzzDraw(f *testing.F) {
 	})
 }
 
-// TestDrawHugePunch requires Draw to draw every pixel, without a panic, at a
+// TestDrawHugePunch requires [Draw] to draw every pixel, without a panic, at a
 // punch large enough to overflow the sums.
 func TestDrawHugePunch(t *testing.T) {
 	for _, punch := range []float64{1e300, 1e306, -1e308, math.MaxFloat64} {
@@ -208,7 +209,7 @@ func nrgbaBytes(img image.Image) []uint8 {
 	return out.Pix
 }
 
-// slowDecode draws hash into dst the plain way, which the Decoder is checked
+// slowDecode draws hash into dst the plain way, which the [Decoder] is checked
 // against: each pixel summed straight from the formula, component by
 // component, rather than in two passes.
 func slowDecode(dst draw.Image, hash string, punch float64) error {
@@ -247,7 +248,7 @@ func slowDecode(dst draw.Image, hash string, punch float64) error {
 	return nil
 }
 
-// decodeBound is how far the Decoder's sums may lie from slowDecode's, per
+// decodeBound is how far the [Decoder]'s sums may lie from slowDecode's, per
 // channel: 1e-12 times the channel's sum of absolute component values, about
 // seven times the largest rounding gap the two orders allow at 9x9.
 func decodeBound(c [][3]float64) [3]float64 {

@@ -13,14 +13,14 @@ import (
 	"github.com/superiority-dev/blurhash/internal/testimage"
 )
 
-// domainDigest is the SHA-256 of the big-endian bits of Cos at every
+// domainDigest is the SHA-256 of the big-endian bits of [Cos] at every
 // argument the encoder uses for dimensions up to 1024: cos(pi*k*p/n) for k
 // below 9 and p below n. Every build target must reproduce it.
 const domainDigest = "a5459843dfe66a0d7ea00dd93cbdad550f03581df8a5c39ad9383520a50ee29a"
 
 const prec = 256
 
-// TestCosDomain requires Cos to return domainDigest's bits on every build
+// TestCosDomain requires [Cos] to return domainDigest's bits on every build
 // target, at every argument the encoder uses for sides up to 1024.
 func TestCosDomain(t *testing.T) {
 	h := sha256.New()
@@ -39,7 +39,7 @@ func TestCosDomain(t *testing.T) {
 	}
 }
 
-// TestCosAccuracy requires Cos to be within one ulp of the exact cosine at
+// TestCosAccuracy requires [Cos] to be within one ulp of the exact cosine at
 // every argument the corpus images produce.
 func TestCosAccuracy(t *testing.T) {
 	sizes := map[int]bool{}

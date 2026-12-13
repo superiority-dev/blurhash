@@ -9,7 +9,7 @@ import (
 	"github.com/superiority-dev/blurhash/internal/testimage"
 )
 
-// TestEncoderCoefficientsMatchesSlow requires one Encoder's coefficients to
+// TestEncoderCoefficientsMatchesSlow requires one [Encoder]'s coefficients to
 // lie within tolerance of slowCoefficients' over every sample, its cache and
 // buffers reused across sizes.
 func TestEncoderCoefficientsMatchesSlow(t *testing.T) {
@@ -20,8 +20,8 @@ func TestEncoderCoefficientsMatchesSlow(t *testing.T) {
 	}
 }
 
-// TestEncodeConcurrent requires Encode to return a fresh Encoder's hashes when
-// called from several goroutines at once.
+// TestEncodeConcurrent requires [Encode] to return a fresh [Encoder]'s hashes
+// when called from several goroutines at once.
 func TestEncodeConcurrent(t *testing.T) {
 	s := samples()
 
@@ -56,8 +56,8 @@ func TestEncodeConcurrent(t *testing.T) {
 	}
 }
 
-// FuzzEncode requires an Encoder's coefficients to lie within tolerance of
-// slowCoefficients', and Encode to return what Encoder.Encode returns, on
+// FuzzEncode requires an [Encoder]'s coefficients to lie within tolerance of
+// slowCoefficients', and [Encode] to return what [Encoder.Encode] returns, on
 // random images and component counts.
 func FuzzEncode(f *testing.F) {
 	f.Add(uint64(1), uint8(8), uint8(8), uint8(4), uint8(3), uint8(2))

@@ -13,7 +13,7 @@ import (
 )
 
 // TestEncoderCoefficientsBits requires the bits of every coefficient, from an
-// Encoder and from slowCoefficients, to match testdata/coefficients.txt on
+// [Encoder] and from slowCoefficients, to match testdata/coefficients.txt on
 // every build target.
 func TestEncoderCoefficientsBits(t *testing.T) {
 	var lines []string
@@ -33,7 +33,7 @@ var update = flag.Bool("update", false, "rewrite the files in testdata from the 
 var testdata embed.FS
 
 // coefficientDigest returns the SHA-256 of every coefficient from
-// slowCoefficients and from an Encoder, at each of c's component counts.
+// slowCoefficients and from an [Encoder], at each of c's component counts.
 func coefficientDigest(c testimage.Case) string {
 	img := c.Image()
 	h := sha256.New()

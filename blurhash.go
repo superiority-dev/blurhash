@@ -10,8 +10,8 @@ import (
 	"github.com/superiority-dev/blurhash/internal/codec"
 )
 
-// MaxSize is the largest width or height Encode, Decode and DecodeDraw accept,
-// and the default for [Encoder.MaxSize] and [Decoder.MaxSize].
+// MaxSize is the largest width or height [Encode], [Decode] and [DecodeDraw]
+// accept, and the default for [Encoder.MaxSize] and [Decoder.MaxSize].
 const MaxSize = 4096
 
 // gotSize formats a sentinel followed by the offending pair.
@@ -19,7 +19,7 @@ const gotSize = "%w: got %dx%d"
 
 var (
 	// ErrImageTooLarge is returned for an image wider or taller than
-	// [MaxSize], or than an Encoder's or Decoder's MaxSize.
+	// [MaxSize], or than [Encoder.MaxSize] or [Decoder.MaxSize].
 	ErrImageTooLarge = errors.New("blurhash: image too large")
 
 	// ErrInvalidComponents is returned when a component count is outside
@@ -32,12 +32,12 @@ var (
 	// ErrInvalidHash is returned for a string that is not a BlurHash.
 	ErrInvalidHash = codec.ErrInvalidHash
 
-	// ErrInvalidPunch is returned when the punch, Decode's contrast setting, is
-	// NaN or infinite.
+	// ErrInvalidPunch is returned when the punch, [Decode]'s contrast setting,
+	// is NaN or infinite.
 	ErrInvalidPunch = codec.ErrInvalidPunch
 )
 
-// checkSize returns ErrImageTooLarge for a b that is not empty and is wider
+// checkSize returns [ErrImageTooLarge] for a b that is not empty and is wider
 // or taller than limit. The sizes are compared as uint, so a side that does
 // not fit in an int is too large too.
 func checkSize(b image.Rectangle, limit int) error {
@@ -48,8 +48,8 @@ func checkSize(b image.Rectangle, limit int) error {
 	return nil
 }
 
-// sizeLimit returns an Encoder's or Decoder's MaxSize field, or the
-// package's MaxSize when the field is zero or less.
+// sizeLimit returns the limit a field such as [Encoder.MaxSize] or
+// [Decoder.MaxSize] sets: field itself, or [MaxSize] when it is zero or less.
 func sizeLimit(field int) int {
 	if field <= 0 {
 		return MaxSize

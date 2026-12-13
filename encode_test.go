@@ -34,10 +34,10 @@ func TestEncodeErrors(t *testing.T) {
 	}
 }
 
-// TestEncodeSize requires Encode and Encoder.Encode to return
-// ErrInvalidDimensions for an image with no pixels even when its other side is
-// too large, ErrImageTooLarge past MaxSize or for a side that does not fit in
-// an int, and no error at MaxSize; and an Encoder's MaxSize field to replace
+// TestEncodeSize requires [Encode] and [Encoder.Encode] to return
+// [ErrInvalidDimensions] for an image with no pixels even when its other side
+// is too large, [ErrImageTooLarge] past [MaxSize] or for a side that does not
+// fit in an int, and no error at [MaxSize]; and [Encoder.MaxSize] to replace
 // that limit, with zero or less keeping it.
 func TestEncodeSize(t *testing.T) {
 	var e Encoder
@@ -83,9 +83,9 @@ func TestEncodeSize(t *testing.T) {
 	}
 }
 
-// TestEncodeComparison requires Encode and Encoder.Encode to agree on every
-// corpus hash, and the hashes that differ from comparison.txt to be exactly
-// those in testdata/differences.txt.
+// TestEncodeComparison requires [Encode] and [Encoder.Encode] to agree on
+// every corpus hash, and the hashes that differ from comparison.txt to be
+// exactly those in testdata/differences.txt.
 func TestEncodeComparison(t *testing.T) {
 	file, err := testimage.Comparisons()
 	if err != nil {
@@ -148,10 +148,10 @@ func TestEncodeAllocs(t *testing.T) {
 	}
 }
 
-// TestEncodeYCbCrPanics requires Encode to panic wherever At panics on a
-// YCbCr image, never reading a byte outside it: on the chroma planes NewYCbCr
-// makes too small, and on planes one byte short with that byte still in
-// capacity.
+// TestEncodeYCbCrPanics requires [Encode] to panic wherever [image.YCbCr.At]
+// panics, never reading a byte outside the image: on the chroma planes
+// [image.NewYCbCr] makes too small, and on planes one byte short with that
+// byte still in capacity.
 func TestEncodeYCbCrPanics(t *testing.T) {
 	shortY := image.NewYCbCr(image.Rect(0, 0, 8, 4), image.YCbCrSubsampleRatio444)
 	shortY.Y = shortY.Y[:len(shortY.Y)-1]
@@ -160,7 +160,7 @@ func TestEncodeYCbCrPanics(t *testing.T) {
 	shortCr.Cr = shortCr.Cr[:len(shortCr.Cr)-1]
 
 	for _, img := range []*image.YCbCr{
-		// Odd negative origins, where NewYCbCr's chroma planes come out too small.
+		// Odd negative origins, where [image.NewYCbCr]'s chroma planes come out too small.
 		image.NewYCbCr(image.Rect(-9, -9, 0, -8), image.YCbCrSubsampleRatio422),
 		image.NewYCbCr(image.Rect(-9, -9, -8, 0), image.YCbCrSubsampleRatio420),
 		image.NewYCbCr(image.Rect(-9, -9, -8, 0), image.YCbCrSubsampleRatio440),
@@ -184,9 +184,9 @@ func TestEncodeYCbCrPanics(t *testing.T) {
 	}
 }
 
-// FuzzEncode requires Encode to accept exactly 1 to 9 components on each axis
-// and images 1 to MaxSize pixels on each side, and to return a hash that
-// Components and Decode accept.
+// FuzzEncode requires [Encode] to accept exactly 1 to 9 components on each
+// axis and images 1 to [MaxSize] pixels on each side, and to return a hash
+// that [Components] and [Decode] accept.
 func FuzzEncode(f *testing.F) {
 	f.Add(int16(0), int16(0), int16(8), int16(6), 4, 3, []byte{1, 2, 3, 255})
 	f.Add(int16(-3), int16(5), int16(1), int16(1), 1, 1, []byte{200})
@@ -202,7 +202,7 @@ func FuzzEncode(f *testing.F) {
 			return // the large accepted sizes are TestEncodeSize's rows
 		}
 
-		// The fuzzed bytes, repeated to fill the image; an image Encode must
+		// The fuzzed bytes, repeated to fill the image; an image [Encode] must
 		// refuse is the bare rectangle.
 		var img image.Image = r
 		if sized {

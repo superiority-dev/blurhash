@@ -56,11 +56,11 @@ func TestDecodeErrors(t *testing.T) {
 	}
 }
 
-// TestDecodeSize requires Decode and Decoder.Decode to return
-// ErrInvalidDimensions for a size with no pixels even when its other side is
-// too large, ErrImageTooLarge past MaxSize, and no error at MaxSize;
-// DecodeDraw and Decoder.DecodeDraw the same limit on any bounds; and a
-// Decoder's MaxSize field to replace that limit, with zero or less keeping it.
+// TestDecodeSize requires [Decode] and [Decoder.Decode] to return
+// [ErrInvalidDimensions] for a size with no pixels even when its other side
+// is too large, [ErrImageTooLarge] past [MaxSize], and no error at [MaxSize];
+// [DecodeDraw] and [Decoder.DecodeDraw] the same limit on any bounds; and
+// [Decoder.MaxSize] to replace that limit, with zero or less keeping it.
 func TestDecodeSize(t *testing.T) {
 	var d Decoder
 
@@ -144,9 +144,9 @@ func TestDecodeNonFinitePunch(t *testing.T) {
 	}
 }
 
-// TestDecodeMatchesDraw requires Decode, Decoder.Decode, DecodeDraw and
-// Decoder.DecodeDraw to draw what codec.Draw draws, at a size that is not
-// square and a punch other than 1.
+// TestDecodeMatchesDraw requires [Decode], [Decoder.Decode], [DecodeDraw]
+// and [Decoder.DecodeDraw] to draw what [codec.Draw] draws, at a size that is
+// not square and a punch other than 1.
 func TestDecodeMatchesDraw(t *testing.T) {
 	want := image.NewNRGBA(image.Rect(0, 0, 7, 5))
 	_ = codec.Draw(want, hash4x3, 1.5)
@@ -185,8 +185,9 @@ func TestDecodeDrawAllocs(t *testing.T) {
 	}
 }
 
-// FuzzDecode requires Decode to accept only sizes from 1 to MaxSize, and
-// Decode and DecodeDraw to agree on which inputs they accept and on the pixels.
+// FuzzDecode requires [Decode] to accept only sizes from 1 to [MaxSize], and
+// [Decode] and [DecodeDraw] to agree on which inputs they accept and on the
+// pixels.
 func FuzzDecode(f *testing.F) {
 	for _, s := range []struct {
 		hash          string

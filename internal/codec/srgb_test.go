@@ -142,7 +142,7 @@ func power12over5(num, den int64) float64 {
 	f, _ := x.Float64()
 	y := new(big.Float).SetPrec(exactPrec).SetFloat64(math.Pow(f, 0.2))
 
-	// Newton's method for the fifth root of x, from math.Pow's estimate. Each
+	// Newton's method for the fifth root of x, from [math.Pow]'s estimate. Each
 	// step about doubles the correct bits, so 20 is far more than exactPrec needs.
 	for range 20 {
 		y4 := new(big.Float).SetPrec(exactPrec).Mul(y, y)

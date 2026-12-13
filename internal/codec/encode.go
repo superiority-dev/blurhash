@@ -5,7 +5,7 @@ import (
 	"sync"
 )
 
-// encoders holds the Encoders behind Encode.
+// encoders holds the [Encoder] values [Encode] reuses.
 var encoders = sync.Pool{New: func() any { return new(Encoder) }}
 
 // An Encoder computes BlurHashes and keeps its buffers and cosine tables
@@ -24,7 +24,7 @@ func (e *Encoder) Encode(nx, ny int, img image.Image) string {
 }
 
 // trim drops the buffers once they hold over 64 KiB, at 24 bytes a
-// [3]float64, so a pooled Encoder does not keep what one large image needed.
+// [3]float64, so a pooled [Encoder] does not keep what one large image needed.
 func (e *Encoder) trim() {
 	if 24*(cap(e.line)+cap(e.sum)+cap(e.dif)+cap(e.rows)+cap(e.out)) > 64<<10 {
 		e.line, e.sum, e.dif, e.rows, e.out = nil, nil, nil, nil, nil

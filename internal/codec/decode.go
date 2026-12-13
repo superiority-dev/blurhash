@@ -8,7 +8,7 @@ import (
 	"sync"
 )
 
-// decoders holds the Decoders behind Draw.
+// decoders holds the [Decoder] values [Draw] reuses.
 var decoders = sync.Pool{New: func() any { return new(Decoder) }}
 
 // A Decoder decodes BlurHashes and keeps its cosine tables between calls. The
@@ -87,7 +87,7 @@ func (d *Decoder) sumRows(nx, ny int, cosY [][]float64, y int) {
 }
 
 // Draw decodes hash into dst, filling its bounds, with the components'
-// contrast scaled by punch, using a Decoder from a pool, or returns
+// contrast scaled by punch, using a [Decoder] from a pool, or returns
 // [ErrInvalidHash] or [ErrInvalidPunch]. It is safe for concurrent use.
 func Draw(dst draw.Image, hash string, punch float64) error {
 	d := decoders.Get().(*Decoder)

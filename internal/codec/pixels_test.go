@@ -8,9 +8,10 @@ import (
 	"testing"
 )
 
-// TestLinearRow requires linearRow's YCbCr read to equal At's, and the
-// coefficients to match slowCoefficients', at every subsampling ratio,
-// including sub-images whose origin is not a multiple of the chroma block.
+// TestLinearRow requires linearRow's YCbCr read to equal [image.YCbCr.At]'s,
+// and the coefficients to match slowCoefficients', at every subsampling
+// ratio, including sub-images whose origin is not a multiple of the chroma
+// block.
 func TestLinearRow(t *testing.T) {
 	ratios := []image.YCbCrSubsampleRatio{
 		image.YCbCrSubsampleRatio444, image.YCbCrSubsampleRatio422, image.YCbCrSubsampleRatio420,
@@ -40,7 +41,7 @@ func TestLinearRow(t *testing.T) {
 				checkCoefficients(t, &e, id, comp[0], comp[1], sub)
 			}
 
-			// The rows read directly equal At's.
+			// The rows read directly equal [image.YCbCr.At]'s.
 			line := make([][3]float64, rect.Dx())
 			for y := range rect.Dy() {
 				linearRow(line, sub, y)
@@ -58,8 +59,8 @@ func TestLinearRow(t *testing.T) {
 	}
 }
 
-// TestPremultiply requires premultiply to match color.NRGBA's RGBA method at
-// every value and alpha.
+// TestPremultiply requires premultiply to match [color.NRGBA.RGBA] at every
+// value and alpha.
 func TestPremultiply(t *testing.T) {
 	for a := range 256 {
 		for v := range 256 {

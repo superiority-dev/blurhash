@@ -29,10 +29,10 @@ func checkCoefficients(t *testing.T, e *Encoder, id string, nx, ny int, img imag
 }
 
 // slowCoefficients returns the coefficients of img computed the plain way,
-// which the Encoder is checked against: each pixel read through At rather
-// than linearRow's direct reads, and each component summed straight from the
-// formula rather than in two passes. Index j*nx+i is horizontal component i
-// and vertical component j.
+// which the [Encoder] is checked against: each pixel read through
+// [image.Image.At] rather than linearRow's direct reads, and each component
+// summed straight from the formula rather than in two passes. Index j*nx+i is
+// horizontal component i and vertical component j.
 func slowCoefficients(nx, ny int, img image.Image) [][3]float64 {
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()

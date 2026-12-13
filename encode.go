@@ -12,15 +12,15 @@ import (
 // ready to use. An Encoder should be used by one goroutine at a time; [Encode]
 // is safe for concurrent use.
 type Encoder struct {
-	// MaxSize is the largest width or height Encode accepts; zero or less
-	// means the package's [MaxSize]. Encode's memory grows with the width and
-	// height, not with their product.
+	// MaxSize is the largest width or height [Encoder.Encode] accepts; zero or
+	// less means the package's [MaxSize]. [Encoder.Encode]'s memory grows with
+	// the width and height, not with their product.
 	MaxSize int
 
 	e codec.Encoder
 }
 
-// NewEncoder returns an Encoder.
+// NewEncoder returns an [Encoder].
 func NewEncoder() *Encoder {
 	return new(Encoder)
 }

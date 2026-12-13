@@ -61,7 +61,8 @@ var (
 	typeSizes = []image.Point{{33, 41}, {100, 75}}
 )
 
-// Components counts a hash's horizontal (X) and vertical (Y) components.
+// Components counts a hash's horizontal ([Components.X]) and vertical
+// ([Components.Y]) components.
 type Components struct {
 	X, Y int
 }
@@ -164,7 +165,8 @@ func Cases() []Case {
 	return out
 }
 
-// fingerprint returns the SHA-256 of every case ID, component list and pixel.
+// fingerprint returns the SHA-256 of every [Case.ID], component list and
+// pixel.
 func fingerprint() string {
 	h := sha256.New()
 

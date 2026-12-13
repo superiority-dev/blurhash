@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// Package ycbcr converts YCbCr to RGB as color.YCbCr's RGBA method does, in
+// Package ycbcr converts YCbCr to RGB as [image/color.YCbCr.RGBA] does, in
 // arithmetic small enough to inline: the same fixed-point sums, with that
 // method's bit tests written as min and max.
 package ycbcr
 
-// RGB returns the 8-bit values color.YCbCr{Y: y, Cb: cb, Cr: cr}.RGBA
-// gives, each shifted right by 8. That method clamps each sum to
+// RGB returns the 8-bit values [image/color.YCbCr.RGBA] gives for y, cb and
+// cr, each shifted right by 8. That method clamps each sum to
 // [0, 0xffffff] and keeps its top 16 bits, so the top byte is the clamped
 // sum shifted right by 16.
 func RGB(y, cb, cr uint8) (r, g, b uint8) {
