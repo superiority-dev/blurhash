@@ -49,11 +49,6 @@ func TestDecodeErrors(t *testing.T) {
 			t.Errorf("Decode at %dx%d: error %v, want ErrInvalidDimensions", s.X, s.Y, err)
 		}
 	}
-
-	// An empty destination is not an error and is left alone.
-	if err := DecodeDraw(image.NewNRGBA(image.Rectangle{}), hash1x1, 1); err != nil {
-		t.Errorf("DecodeDraw into an empty image: %v", err)
-	}
 }
 
 // TestDecodeSize requires [Decode] and [Decoder.Decode] to return
@@ -164,6 +159,13 @@ func TestDecodeMatchesDraw(t *testing.T) {
 		if got == nil || got.Rect != want.Rect || !bytes.Equal(got.Pix, want.Pix) {
 			t.Errorf("entry point %d draws differently from codec.Draw", i)
 		}
+	}
+}
+
+// TestDecodeDrawEmpty requires [DecodeDraw] to accept an empty destination.
+func TestDecodeDrawEmpty(t *testing.T) {
+	if err := DecodeDraw(image.NewNRGBA(image.Rectangle{}), hash1x1, 1); err != nil {
+		t.Errorf("DecodeDraw into an empty image: %v", err)
 	}
 }
 

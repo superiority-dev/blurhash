@@ -157,6 +157,7 @@ func FuzzDraw(f *testing.F) {
 
 		nx, ny, _ := readColors(&c, hash, punch)
 		bound := decodeBound(c[:nx*ny])
+		cosX, cosY := cosines(nx, width), cosines(ny, height)
 
 		for i := range dst.Pix {
 			if dst.Pix[i] == slow.Pix[i] {
@@ -164,7 +165,7 @@ func FuzzDraw(f *testing.F) {
 			}
 
 			x, y, ch := i/4%width, i/4/width, i%4
-			v := slowPixel(c[:nx*ny], nx, width, height, x, y, ch)
+			v := slowPixel(c[:nx*ny], cosX, cosY, x, y)[ch]
 			e := bound[ch]
 
 			if q := toSRGB(v); toSRGB(v-e) == q && toSRGB(v+e) == q {
@@ -222,23 +223,11 @@ func slowDecode(dst draw.Image, hash string, punch float64) error {
 
 	b := dst.Bounds()
 	w, h := b.Dx(), b.Dy()
-	cosX := cosines(nx, w)
-	cosY := cosines(ny, h)
+	cosX, cosY := cosines(nx, w), cosines(ny, h)
 
 	for y := range h {
 		for x := range w {
-			var sum [3]float64
-
-			for j := range ny {
-				for i := range nx {
-					basis := cosX[i][x] * cosY[j][y]
-
-					for ch, v := range c[j*nx+i] {
-						// The product is rounded before it is added, so no target fuses the two.
-						sum[ch] += float64(v * basis)
-					}
-				}
-			}
+			sum := slowPixel(c[:nx*ny], cosX, cosY, x, y)
 
 			r, g, bl := toSRGB(sum[0]), toSRGB(sum[1]), toSRGB(sum[2])
 			dst.Set(b.Min.X+x, b.Min.Y+y, color.NRGBA{uint8(r), uint8(g), uint8(bl), 255})
@@ -267,14 +256,19 @@ func decodeBound(c [][3]float64) [3]float64 {
 	return out
 }
 
-// slowPixel returns channel ch of the pixel at (x, y) of a w by h image,
-// adding each component's color times its two cosines in index order.
-func slowPixel(c [][3]float64, nx, w, h, x, y, ch int) float64 {
-	var sum float64
+// slowPixel returns the linear color of the pixel at (x, y), adding each
+// component's color times its two cosines from cosX and cosY in index order.
+func slowPixel(c [][3]float64, cosX, cosY [][]float64, x, y int) [3]float64 {
+	var sum [3]float64
 
+	nx := len(cosX)
 	for k, v := range c {
-		basis := cosine(k%nx, x, w) * cosine(k/nx, y, h)
-		sum += float64(v[ch] * basis)
+		basis := cosX[k%nx][x] * cosY[k/nx][y]
+
+		for ch := range sum {
+			// The product is rounded before it is added, so no target fuses the two.
+			sum[ch] += float64(v[ch] * basis)
+		}
 	}
 
 	return sum

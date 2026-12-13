@@ -128,10 +128,10 @@ func Cases() []Case {
 	add("white-dc/38x51", image.Pt(38, 51), whiteRun(image.Pt(38, 51), 5))
 
 	for _, s := range gradientSizes {
-		add("gradient/"+size(s), s, gradient(s))
+		add("gradient/"+size(s), s, gradient(s, ramp))
 	}
 
-	add("smooth/1000x750", image.Pt(1000, 750), smooth(image.Pt(1000, 750)))
+	add("smooth/1000x750", image.Pt(1000, 750), gradient(image.Pt(1000, 750), bump))
 
 	for i, s := range noiseSizes {
 		add(fmt.Sprintf(noiseID, i, size(s)), s, noisy(s, uint64(i)))

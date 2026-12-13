@@ -16,22 +16,25 @@ func solid(s image.Point, v uint8) func() image.Image {
 
 // splitX gives the left half of s gray a and the right half gray b.
 func splitX(s image.Point, a, b uint8) func() image.Image {
-	return func() image.Image {
-		return fill(s, func(x, _ int) color.RGBA {
-			if x < s.X/2 {
-				return gray(a)
-			}
-
-			return gray(b)
-		})
-	}
+	return twoGrays(s, a, b, func(x, _ int) bool { return x < s.X/2 })
 }
 
 // splitY gives the top half of s gray a and the bottom half gray b.
 func splitY(s image.Point, a, b uint8) func() image.Image {
+	return twoGrays(s, a, b, func(_, y int) bool { return y < s.Y/2 })
+}
+
+// whiteRun makes the first n pixels of the top row white and the rest black.
+func whiteRun(s image.Point, n int) func() image.Image {
+	return twoGrays(s, 255, 0, func(x, y int) bool { return y == 0 && x < n })
+}
+
+// twoGrays paints gray a where isA reports true for a pixel of s, and gray b
+// elsewhere.
+func twoGrays(s image.Point, a, b uint8, isA func(x, y int) bool) func() image.Image {
 	return func() image.Image {
-		return fill(s, func(_, y int) color.RGBA {
-			if y < s.Y/2 {
+		return fill(s, func(x, y int) color.RGBA {
+			if isA(x, y) {
 				return gray(a)
 			}
 
@@ -40,32 +43,12 @@ func splitY(s image.Point, a, b uint8) func() image.Image {
 	}
 }
 
-// whiteRun makes the first n pixels of the top row white and the rest black.
-func whiteRun(s image.Point, n int) func() image.Image {
+// gradient shades red across s, green down and blue along the diagonal, each
+// by level.
+func gradient(s image.Point, level func(i, n int) uint8) func() image.Image {
 	return func() image.Image {
 		return fill(s, func(x, y int) color.RGBA {
-			if y == 0 && x < n {
-				return gray(255)
-			}
-
-			return gray(0)
-		})
-	}
-}
-
-// gradient ramps red across, green down and blue along the diagonal.
-func gradient(s image.Point) func() image.Image {
-	return func() image.Image {
-		return fill(s, func(x, y int) color.RGBA {
-			return color.RGBA{R: ramp(x, s.X), G: ramp(y, s.Y), B: ramp(x+y, s.X+s.Y-1), A: 255}
-		})
-	}
-}
-
-func smooth(s image.Point) func() image.Image {
-	return func() image.Image {
-		return fill(s, func(x, y int) color.RGBA {
-			return color.RGBA{R: bump(x, s.X), G: bump(y, s.Y), B: bump(x+y, s.X+s.Y-1), A: 255}
+			return color.RGBA{R: level(x, s.X), G: level(y, s.Y), B: level(x+y, s.X+s.Y-1), A: 255}
 		})
 	}
 }
