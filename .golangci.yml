@@ -14,15 +14,14 @@ linters:
     - usestdlibvars
     - copyloopvar
     - goconst
+    - lll
     - whitespace
   settings:
     govet:
       enable:
         - nilness
     errcheck:
-      # Writes to stdout, stderr and injected io.Writers carry no actionable
-      # error, and neither does closing something opened only for reading.
-      # Closing a file that was written to is different and stays checked.
+      # Unchecked: writes to output streams, and Close on files and read closers. After writing a file, check Close in the code.
       exclude-functions:
         - fmt.Fprint
         - fmt.Fprintf
@@ -33,6 +32,9 @@ linters:
       min-occurrences: 2
       ignore-calls: false
       ignore-tests: true
+    lll:
+      line-length: 120
+      tab-width: 4
 
 formatters:
   enable:
