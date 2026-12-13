@@ -18,7 +18,7 @@ type Decoder struct {
 	// the square of this limit.
 	MaxSize int
 
-	d codec.Decoder
+	dec codec.Decoder
 }
 
 // NewDecoder returns a new [Decoder] whose size limit is [MaxSize].
@@ -33,7 +33,7 @@ func (d *Decoder) Decode(hash string, width, height int, punch float64) (*image.
 		return nil, err
 	}
 
-	if err := d.d.Draw(img, hash, punch); err != nil {
+	if err := d.dec.Draw(img, hash, punch); err != nil {
 		return nil, err
 	}
 
@@ -46,7 +46,7 @@ func (d *Decoder) DecodeDraw(dst draw.Image, hash string, punch float64) error {
 		return err
 	}
 
-	return d.d.Draw(dst, hash, punch)
+	return d.dec.Draw(dst, hash, punch)
 }
 
 // Components returns the numbers of horizontal and vertical components

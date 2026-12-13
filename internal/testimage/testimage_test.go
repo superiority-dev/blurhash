@@ -76,8 +76,8 @@ func rgba(img image.Image) [][4]uint8 {
 // value returns the rest of the header line starting with key, or "" if
 // there is none.
 func (c Comparison) value(key string) string {
-	for _, h := range c.header {
-		if v, ok := strings.CutPrefix(h, key+" "); ok {
+	for _, line := range c.header {
+		if v, ok := strings.CutPrefix(line, key+" "); ok {
 			return v
 		}
 	}

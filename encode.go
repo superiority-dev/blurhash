@@ -17,7 +17,7 @@ type Encoder struct {
 	// the width and height, not with their product.
 	MaxSize int
 
-	e codec.Encoder
+	enc codec.Encoder
 }
 
 // NewEncoder returns a new [Encoder] whose size limit is [MaxSize].
@@ -31,7 +31,7 @@ func (e *Encoder) Encode(xComponents, yComponents int, img image.Image) (string,
 		return "", err
 	}
 
-	return e.e.Encode(xComponents, yComponents, img), nil
+	return e.enc.Encode(xComponents, yComponents, img), nil
 }
 
 // Encode returns the BlurHash of img using xComponents horizontal and

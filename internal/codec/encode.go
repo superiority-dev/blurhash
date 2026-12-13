@@ -12,9 +12,9 @@ var encoders = sync.Pool{New: func() any { return new(Encoder) }}
 // between calls. The zero value is ready to use. An Encoder is not safe for
 // concurrent use.
 type Encoder struct {
-	line, sum, dif, rows, out [][3]float64
-	result                    [MaxComponents][3]float64 // mirror's output
-	tables                    cache
+	line, sum, diff, rows, out [][3]float64
+	mirrored                   [MaxComponents][3]float64
+	tables                     cache
 }
 
 // Encode returns the BlurHash of img at nx by ny components, each between 1
@@ -26,8 +26,8 @@ func (e *Encoder) Encode(nx, ny int, img image.Image) string {
 // trim drops the buffers once they hold over 64 KiB, at 24 bytes a
 // [3]float64, so a pooled [Encoder] does not keep what one large image needed.
 func (e *Encoder) trim() {
-	if 24*(cap(e.line)+cap(e.sum)+cap(e.dif)+cap(e.rows)+cap(e.out)) > 64<<10 {
-		e.line, e.sum, e.dif, e.rows, e.out = nil, nil, nil, nil, nil
+	if 24*(cap(e.line)+cap(e.sum)+cap(e.diff)+cap(e.rows)+cap(e.out)) > 64<<10 {
+		e.line, e.sum, e.diff, e.rows, e.out = nil, nil, nil, nil, nil
 	}
 }
 
@@ -46,7 +46,7 @@ func (e *Encoder) coefficients(nx, ny int, img image.Image) [][3]float64 {
 
 	e.line = grow(e.line, w)
 	e.sum = grow(e.sum, max(w, h)/2)
-	e.dif = grow(e.dif, max(w, h)/2)
+	e.diff = grow(e.diff, max(w, h)/2)
 	e.rows = grow(e.rows, nx*h)
 	e.out = grow(e.out, nx*ny)
 
@@ -81,7 +81,7 @@ func (e *Encoder) coefficients(nx, ny int, img image.Image) [][3]float64 {
 func (e *Encoder) mirror(v [][3]float64, cos [][]float64) [][3]float64 {
 	n := len(v)
 	m := (n - 1) / 2 // the pairs x and n-x, for x from 1 to m
-	sum, dif := e.sum[:m], e.dif[:m]
+	sum, diff := e.sum[:m], e.diff[:m]
 
 	// Position 0 has no mirror image, and its cosine is 1 at every k.
 	fr, fg, fb := v[0][0], v[0][1], v[0][2]
@@ -93,7 +93,7 @@ func (e *Encoder) mirror(v [][3]float64, cos [][]float64) [][3]float64 {
 		lo, hi := v[k+1], v[n-1-k] // a position and its mirror image
 		sr, sg, sb := lo[0]+hi[0], lo[1]+hi[1], lo[2]+hi[2]
 		sum[k] = [3]float64{sr, sg, sb}
-		dif[k] = [3]float64{lo[0] - hi[0], lo[1] - hi[1], lo[2] - hi[2]}
+		diff[k] = [3]float64{lo[0] - hi[0], lo[1] - hi[1], lo[2] - hi[2]}
 		dr, dg, db = dr+sr, dg+sg, db+sb
 	}
 
@@ -104,14 +104,14 @@ func (e *Encoder) mirror(v [][3]float64, cos [][]float64) [][3]float64 {
 		dr, dg, db = dr+mr, dg+mg, db+mb
 	}
 
-	out := e.result[:len(cos)]
+	out := e.mirrored[:len(cos)]
 	out[0] = [3]float64{dr, dg, db}
 
 	for k := 1; k < len(cos); k++ {
 		// Even k take the pair sums and odd k the differences.
 		pairs := sum
 		if k%2 == 1 {
-			pairs = dif
+			pairs = diff
 		}
 
 		r, g, b := dot(cos[k][1:m+1], pairs)

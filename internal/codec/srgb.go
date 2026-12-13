@@ -7,27 +7,27 @@ import "math"
 const cells = 4096
 
 // cellStart[k] is the byte of the linear value k/cells.
-var cellStart = func() (s [cells]uint8) {
+var cellStart = func() (table [cells]uint8) {
 	q := 0
 
-	for k := range s {
+	for k := range table {
 		for q < 255 && thresholds[q] <= float64(k)/cells {
 			q++
 		}
 
-		s[k] = uint8(q)
+		table[k] = uint8(q)
 	}
 
-	return s
+	return table
 }()
 
 // edges[q] and edges[q+1] are the thresholds below and above byte q, with
 // -Inf below 0 and +Inf above 255.
-var edges = func() (e [257]float64) {
-	e[0], e[256] = math.Inf(-1), math.Inf(1)
-	copy(e[1:256], thresholds[:])
+var edges = func() (table [257]float64) {
+	table[0], table[256] = math.Inf(-1), math.Inf(1)
+	copy(table[1:256], thresholds[:])
 
-	return e
+	return table
 }()
 
 // toSRGB returns the byte of linear value v: the number of thresholds v

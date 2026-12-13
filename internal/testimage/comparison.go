@@ -44,8 +44,8 @@ func Comparisons() (Comparison, error) {
 	var c Comparison
 
 	for n, line := range strings.Split(strings.TrimSuffix(comparison, "\n"), "\n") {
-		if h, ok := strings.CutPrefix(line, "# "); ok {
-			c.header = append(c.header, h)
+		if header, ok := strings.CutPrefix(line, "# "); ok {
+			c.header = append(c.header, header)
 
 			continue
 		}

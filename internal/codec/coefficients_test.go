@@ -42,8 +42,8 @@ func coefficientDigest(c testimage.Case) string {
 		slow := slowCoefficients(comp.X, comp.Y, img)
 		fast := new(Encoder).coefficients(comp.X, comp.Y, img)
 
-		for _, f := range [][][3]float64{slow, fast} {
-			for _, rgb := range f {
+		for _, coefficients := range [][][3]float64{slow, fast} {
+			for _, rgb := range coefficients {
 				for _, v := range rgb {
 					_, _ = h.Write(binary.BigEndian.AppendUint64(nil, math.Float64bits(v)))
 				}

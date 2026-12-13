@@ -19,9 +19,9 @@ func checkCoefficients(t *testing.T, e *Encoder, id string, nx, ny int, img imag
 
 	for k, want := range slowCoefficients(nx, ny, img) {
 		for c := range want {
-			if d := math.Abs(got[k][c] - want[c]); d > tolerance {
+			if diff := math.Abs(got[k][c] - want[c]); diff > tolerance {
 				t.Fatalf("%s at %dx%d: coefficient %d channel %d is %g from slowCoefficients'",
-					id, nx, ny, k, c, d)
+					id, nx, ny, k, c, diff)
 			}
 		}
 	}

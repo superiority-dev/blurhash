@@ -47,9 +47,9 @@ func TestLinearRow(t *testing.T) {
 				linearRow(line, sub, y)
 
 				for x := range line {
-					cr, cg, cb, _ := sub.At(rect.Min.X+x, rect.Min.Y+y).RGBA()
+					red, green, blue, _ := sub.At(rect.Min.X+x, rect.Min.Y+y).RGBA()
 
-					want := [3]float64{linear[cr>>8], linear[cg>>8], linear[cb>>8]}
+					want := [3]float64{linear[red>>8], linear[green>>8], linear[blue>>8]}
 					if line[x] != want {
 						t.Fatalf("%s: pixel (%d, %d) reads %v, At gives %v", id, x, y, line[x], want)
 					}

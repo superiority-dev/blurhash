@@ -15,42 +15,42 @@ import (
 func TestEncoderCoefficientsMatchesSlow(t *testing.T) {
 	var e Encoder
 
-	for _, s := range samples() {
-		checkCoefficients(t, &e, s.id, s.nx, s.ny, s.img)
+	for _, sample := range samples() {
+		checkCoefficients(t, &e, sample.id, sample.nx, sample.ny, sample.img)
 	}
 }
 
 // TestEncodeConcurrent requires [Encode] to return a fresh [Encoder]'s hashes
 // when called from several goroutines at once.
 func TestEncodeConcurrent(t *testing.T) {
-	s := samples()
+	all := samples()
 
-	want := make([]string, len(s))
-	for i, s := range s {
-		want[i] = new(Encoder).Encode(s.nx, s.ny, s.img)
+	want := make([]string, len(all))
+	for i, sample := range all {
+		want[i] = new(Encoder).Encode(sample.nx, sample.ny, sample.img)
 	}
 
 	got := make([][]string, 8)
 
 	var wg sync.WaitGroup
 
-	for g := range got {
-		got[g] = make([]string, len(s))
+	for goroutine := range got {
+		got[goroutine] = make([]string, len(all))
 
 		wg.Go(func() {
-			for _, i := range rand.New(rand.NewPCG(uint64(g), 0)).Perm(len(s)) {
-				got[g][i] = Encode(s[i].nx, s[i].ny, s[i].img)
+			for _, i := range rand.New(rand.NewPCG(uint64(goroutine), 0)).Perm(len(all)) {
+				got[goroutine][i] = Encode(all[i].nx, all[i].ny, all[i].img)
 			}
 		})
 	}
 
 	wg.Wait()
 
-	for g := range got {
-		for i := range s {
-			if got[g][i] != want[i] {
+	for goroutine := range got {
+		for i := range all {
+			if got[goroutine][i] != want[i] {
 				t.Errorf("goroutine %d, %s at %dx%d: %s, a fresh Encoder %s",
-					g, s[i].id, s[i].nx, s[i].ny, got[g][i], want[i])
+					goroutine, all[i].id, all[i].nx, all[i].ny, got[goroutine][i], want[i])
 			}
 		}
 	}

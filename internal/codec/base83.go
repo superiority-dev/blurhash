@@ -24,12 +24,12 @@ func readBase83(s string) (int, bool) {
 	v := 0
 
 	for i := range len(s) {
-		d := strings.IndexByte(digits, s[i])
-		if d < 0 {
+		digit := strings.IndexByte(digits, s[i])
+		if digit < 0 {
 			return 0, false
 		}
 
-		v = v*base + d
+		v = v*base + digit
 	}
 
 	return v, true

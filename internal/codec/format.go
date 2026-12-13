@@ -50,13 +50,13 @@ const maxDC = 0xffffff
 
 // format quantizes the coefficients and writes them as a hash. The
 // quantization is the reference encoder's.
-func format(nx, ny int, f [][3]float64) string {
+func format(nx, ny int, coefficients [][3]float64) string {
 	var b strings.Builder
 
 	b.Grow(acBase + acDigits*nx*ny)
 	writeBase83(&b, (nx-1)+(ny-1)*MaxComponents, sizeDigits)
 
-	dc, ac := f[0], f[1:]
+	dc, ac := coefficients[0], coefficients[1:]
 
 	maximum := 1.0
 
@@ -77,14 +77,14 @@ func format(nx, ny int, f [][3]float64) string {
 
 	writeBase83(&b, toSRGB(dc[0])<<16+toSRGB(dc[1])<<8+toSRGB(dc[2]), dcDigits)
 
-	for _, c := range ac {
-		var d [3]int
+	for _, component := range ac {
+		var levels [3]int
 
-		for k, v := range c {
-			d[k] = quantizeAC(v, maximum)
+		for k, v := range component {
+			levels[k] = quantizeAC(v, maximum)
 		}
 
-		writeBase83(&b, d[0]*acLevels*acLevels+d[1]*acLevels+d[2], acDigits)
+		writeBase83(&b, levels[0]*acLevels*acLevels+levels[1]*acLevels+levels[2], acDigits)
 	}
 
 	return b.String()

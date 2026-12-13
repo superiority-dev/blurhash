@@ -103,17 +103,17 @@ func TestEncodeComparison(t *testing.T) {
 		img := c.Image()
 
 		for _, comp := range c.Components {
-			h, err := Encode(comp.X, comp.Y, img)
+			hash, err := Encode(comp.X, comp.Y, img)
 			if err != nil {
 				t.Fatalf("%s at %v: %v", c.ID, comp, err)
 			}
 
-			if eh, _ := e.Encode(comp.X, comp.Y, img); eh != h {
-				t.Fatalf("%s at %v: Encoder.Encode %s, Encode %s", c.ID, comp, eh, h)
+			if eh, _ := e.Encode(comp.X, comp.Y, img); eh != hash {
+				t.Fatalf("%s at %v: Encoder.Encode %s, Encode %s", c.ID, comp, eh, hash)
 			}
 
-			if h != file.Results[n].Hash {
-				got = append(got, fmt.Sprintf("%s %v %s", c.ID, comp, h))
+			if hash != file.Results[n].Hash {
+				got = append(got, fmt.Sprintf("%s %v %s", c.ID, comp, hash))
 			}
 
 			n++
@@ -134,16 +134,16 @@ func TestEncodeAllocs(t *testing.T) {
 	for _, img := range images {
 		var e Encoder
 
-		if n := testing.AllocsPerRun(100, func() { _, _ = e.Encode(4, 4, img) }); n != 1 {
-			t.Errorf("%T: Encoder.Encode allocates %v times, want 1", img, n)
+		if allocs := testing.AllocsPerRun(100, func() { _, _ = e.Encode(4, 4, img) }); allocs != 1 {
+			t.Errorf("%T: Encoder.Encode allocates %v times, want 1", img, allocs)
 		}
 
 		if raceEnabled {
 			continue
 		}
 
-		if n := testing.AllocsPerRun(100, func() { _, _ = Encode(4, 4, img) }); n != 1 {
-			t.Errorf("%T: Encode allocates %v times, want 1", img, n)
+		if allocs := testing.AllocsPerRun(100, func() { _, _ = Encode(4, 4, img) }); allocs != 1 {
+			t.Errorf("%T: Encode allocates %v times, want 1", img, allocs)
 		}
 	}
 }
@@ -242,8 +242,8 @@ var update = flag.Bool("update", false, "rewrite the files in testdata from the 
 //go:embed testdata
 var testdata embed.FS
 
-func panics(f func()) (p bool) {
-	defer func() { p = recover() != nil }()
+func panics(f func()) (panicked bool) {
+	defer func() { panicked = recover() != nil }()
 	f()
 
 	return false

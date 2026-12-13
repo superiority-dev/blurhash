@@ -76,28 +76,28 @@ func Cos(x float64) float64 {
 
 // remPio2 is __ieee754_rem_pio2 for pi/4 < x <= 2^19*pi/2. It returns n and
 // the remainder of x - n*pi/2 as y0 + y1.
-func remPio2(x float64) (int32, float64, float64) {
+func remPio2(x float64) (n int32, y0, y1 float64) {
 	ix := highWord(x) & 0x7fffffff
 
 	if ix < 0x4002d97c { // |x| < 3pi/4, special case with n = 1
 		z := x - pio21
 		if ix != 0x3ff921fb { // 33+53 bit pi is good enough
-			y0 := z - pio21t
+			y0 = z - pio21t
 			return 1, y0, (z - y0) - pio21t
 		}
 
 		// Near pi/2, use 33+33+53 bit pi.
 		z -= pio22
-		y0 := z - pio22t
+		y0 = z - pio22t
 
 		return 1, y0, (z - y0) - pio22t
 	}
 
-	n := int32(float64(x*invpio2) + 0.5)
+	n = int32(float64(x*invpio2) + 0.5)
 	fn := float64(n)
 	r := x - float64(fn*pio21)
 	w := float64(fn * pio21t) // 1st round good to 85 bit
-	y0 := r - w
+	y0 = r - w
 
 	if n >= 32 || ix == npio2hw[n-1] {
 		j := ix >> 20

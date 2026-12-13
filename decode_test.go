@@ -172,16 +172,16 @@ func TestDecodeDrawAllocs(t *testing.T) {
 
 	var d Decoder
 
-	if n := testing.AllocsPerRun(100, func() { _ = d.DecodeDraw(dst, hash4x3, 1) }); n != 0 {
-		t.Errorf("Decoder.DecodeDraw allocates %v times, want 0", n)
+	if allocs := testing.AllocsPerRun(100, func() { _ = d.DecodeDraw(dst, hash4x3, 1) }); allocs != 0 {
+		t.Errorf("Decoder.DecodeDraw allocates %v times, want 0", allocs)
 	}
 
 	if raceEnabled {
 		return
 	}
 
-	if n := testing.AllocsPerRun(100, func() { _ = DecodeDraw(dst, hash4x3, 1) }); n != 0 {
-		t.Errorf("DecodeDraw allocates %v times, want 0", n)
+	if allocs := testing.AllocsPerRun(100, func() { _ = DecodeDraw(dst, hash4x3, 1) }); allocs != 0 {
+		t.Errorf("DecodeDraw allocates %v times, want 0", allocs)
 	}
 }
 

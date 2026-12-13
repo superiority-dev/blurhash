@@ -75,9 +75,9 @@ func TestDrawConcurrent(t *testing.T) {
 	hashes := file.Hashes()[:2000]
 
 	want := make([][]uint8, len(hashes))
-	for i, h := range hashes {
+	for i, hash := range hashes {
 		slow := image.NewNRGBA(image.Rect(0, 0, 12, 9))
-		if err := slowDecode(slow, h, 1); err != nil {
+		if err := slowDecode(slow, hash, 1); err != nil {
 			t.Fatal(err)
 		}
 
@@ -88,11 +88,11 @@ func TestDrawConcurrent(t *testing.T) {
 
 	var wg sync.WaitGroup
 
-	for g := range got {
-		got[g] = make([][]uint8, len(hashes))
+	for goroutine := range got {
+		got[goroutine] = make([][]uint8, len(hashes))
 
 		wg.Go(func() {
-			for _, i := range rand.New(rand.NewPCG(uint64(g), 1)).Perm(len(hashes)) {
+			for _, i := range rand.New(rand.NewPCG(uint64(goroutine), 1)).Perm(len(hashes)) {
 				img := image.NewNRGBA(image.Rect(0, 0, 12, 9))
 				if err := Draw(img, hashes[i], 1); err != nil {
 					t.Error(err)
@@ -100,17 +100,17 @@ func TestDrawConcurrent(t *testing.T) {
 					return
 				}
 
-				got[g][i] = img.Pix
+				got[goroutine][i] = img.Pix
 			}
 		})
 	}
 
 	wg.Wait()
 
-	for g := range got {
+	for goroutine := range got {
 		for i := range hashes {
-			if !slices.Equal(got[g][i], want[i]) {
-				t.Errorf("goroutine %d, %s: differs from slowDecode", g, hashes[i])
+			if !slices.Equal(got[goroutine][i], want[i]) {
+				t.Errorf("goroutine %d, %s: differs from slowDecode", goroutine, hashes[i])
 			}
 		}
 	}
@@ -123,8 +123,8 @@ func TestDrawConcurrent(t *testing.T) {
 func FuzzDraw(f *testing.F) {
 	// The usual example, the smallest hash, the 9x9 size digit with too few
 	// characters, and 2x1.
-	for _, h := range []string{"LEHV6nWB2yk8pyo0adR*.7kCMdnj", "000000", "|~Lqe9", "10Lqe9fQ"} {
-		f.Add(h, uint8(8), uint8(6), 1.0)
+	for _, hash := range []string{"LEHV6nWB2yk8pyo0adR*.7kCMdnj", "000000", "|~Lqe9", "10Lqe9fQ"} {
+		f.Add(hash, uint8(8), uint8(6), 1.0)
 	}
 
 	f.Fuzz(func(t *testing.T, hash string, w, h uint8, punch float64) {

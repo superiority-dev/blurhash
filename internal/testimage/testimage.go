@@ -24,10 +24,10 @@ const (
 )
 
 var (
-	small = []Components{
+	smallImageComponents = []Components{
 		{1, 1}, {1, 2}, {2, 1}, {3, 3}, {4, 3}, {3, 4}, {5, 5}, {9, 1}, {1, 9}, {9, 9},
 	}
-	large = []Components{
+	largeImageComponents = []Components{
 		{1, 1}, {4, 3}, {9, 9},
 	}
 
@@ -87,9 +87,9 @@ func Cases() []Case {
 	var out []Case
 
 	add := func(id string, s image.Point, build func() image.Image) {
-		comps := small
+		comps := smallImageComponents
 		if s.X*s.Y > 400*300 {
-			comps = large
+			comps = largeImageComponents
 		}
 
 		out = append(out, Case{ID: id, Components: comps, build: build})

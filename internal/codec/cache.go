@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	cacheSlots = 8 // distinct side lengths
+	maxCachedSides = 8
 
 	// cacheFloats is 64 KiB, which holds every thumbnail-scale table.
 	cacheFloats = 8192
@@ -24,7 +24,7 @@ type cache struct {
 // get returns the table for side with at least components rows, building the
 // rows it lacks: row k holds cosine(k, p, side) for p up to side/2.
 func (c *cache) get(side, components int) [][]float64 {
-	at := slices.IndexFunc(c.tables, func(t table) bool { return t.n == side })
+	at := slices.IndexFunc(c.tables, func(t table) bool { return t.side == side })
 
 	var t table
 	if at >= 0 {
@@ -32,7 +32,7 @@ func (c *cache) get(side, components int) [][]float64 {
 		c.tables = slices.Delete(c.tables, at, at+1)
 		c.floats -= t.floats()
 	} else {
-		t.n = side
+		t.side = side
 	}
 
 	for k := len(t.cos); k < components; k++ {
@@ -52,7 +52,7 @@ func (c *cache) get(side, components int) [][]float64 {
 	c.tables = slices.Insert(c.tables, 0, t)
 	c.floats += t.floats()
 
-	for len(c.tables) > cacheSlots || c.floats > cacheFloats {
+	for len(c.tables) > maxCachedSides || c.floats > cacheFloats {
 		last := len(c.tables) - 1
 		c.floats -= c.tables[last].floats()
 		c.tables = slices.Delete(c.tables, last, last+1)
@@ -61,16 +61,16 @@ func (c *cache) get(side, components int) [][]float64 {
 	return t.cos
 }
 
-// table holds cos(pi*k*p/n) at cos[k][p] for p up to n/2; the mirror
+// table holds cos(pi*k*p/side) at cos[k][p] for p up to side/2; the mirror
 // symmetry gives the rest.
 type table struct {
-	n   int
-	cos [][]float64
+	side int
+	cos  [][]float64
 }
 
 // floats returns the number of float64s t holds.
 func (t table) floats() int {
-	return len(t.cos) * (t.n/2 + 1)
+	return len(t.cos) * (t.side/2 + 1)
 }
 
 // cosine returns cos(pi*k*p/n), multiplied and divided in that order, the
