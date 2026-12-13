@@ -22,18 +22,6 @@ type Comparison struct {
 	Results []Result
 }
 
-// value returns the rest of the header line starting with key, or "" if
-// there is none.
-func (c Comparison) value(key string) string {
-	for _, h := range c.header {
-		if v, ok := strings.CutPrefix(h, key+" "); ok {
-			return v
-		}
-	}
-
-	return ""
-}
-
 // Hashes returns every distinct hash in c, in file order. Different cases can
 // share a hash, small flat ones most often.
 func (c Comparison) Hashes() []string {

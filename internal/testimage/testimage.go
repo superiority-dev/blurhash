@@ -3,8 +3,6 @@
 package testimage
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"image"
 	"slices"
@@ -160,37 +158,6 @@ func Cases() []Case {
 	for _, kind := range []imageKind{kindRGBA, kindNRGBA} {
 		add(fmt.Sprintf("alpha/%v/16x16", kind), image.Pt(16, 16), translucent(kind, image.Pt(16, 16)))
 		add(fmt.Sprintf("offset/%v/16x16", kind), image.Pt(16, 16), offset(kind, image.Pt(16, 16)))
-	}
-
-	return out
-}
-
-// fingerprint returns the SHA-256 of every [Case.ID], component list and
-// pixel.
-func fingerprint() string {
-	h := sha256.New()
-
-	for _, c := range Cases() {
-		fmt.Fprintf(h, "%s %v\n", c.ID, c.Components)
-
-		for _, p := range rgba(c.Image()) {
-			h.Write(p[:])
-		}
-	}
-
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-// rgba returns img's pixels in row order as 8-bit premultiplied RGBA.
-func rgba(img image.Image) [][4]uint8 {
-	b := img.Bounds()
-	out := make([][4]uint8, 0, b.Dx()*b.Dy())
-
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			r, g, bl, a := img.At(x, y).RGBA()
-			out = append(out, [4]uint8{uint8(r >> 8), uint8(g >> 8), uint8(bl >> 8), uint8(a >> 8)})
-		}
 	}
 
 	return out
